@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const LOGO_URL = '/boiyer_pata_logo.png';
 
-function AuthForm({ mode, onSuccess }) {
+function AuthForm({ mode, onSuccess, onNavigate }) {
   const isRegistering = mode === 'register';
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', address: '' });
   const [error, setError] = useState('');
@@ -40,26 +41,60 @@ function AuthForm({ mode, onSuccess }) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
-      {isRegistering && (
-        <>
-          <label>Name<input name="name" value={form.name} onChange={updateField} required /></label>
-          <label>Phone <span className="optional">(optional)</span><input name="phone" value={form.phone} onChange={updateField} /></label>
-          <label>Address <span className="optional">(optional)</span><input name="address" value={form.address} onChange={updateField} /></label>
-        </>
-      )}
-      <label>Email<input name="email" type="email" value={form.email} onChange={updateField} required /></label>
-      <label>Password<input name="password" type="password" value={form.password} onChange={updateField} required /></label>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Please wait…' : isRegistering ? 'Create account' : 'Log in'}</button>
-    </form>
+    <div className="auth-container">
+      <div className="auth-header">
+        <h1>{isRegistering ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="description">{isRegistering ? 'Join Boiyer Pata and start borrowing books today.' : 'Log in to access your library account.'}</p>
+      </div>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        {isRegistering && (
+          <>
+            <label>
+              <span>Full Name</span>
+              <input name="name" value={form.name} onChange={updateField} required autoComplete="name" placeholder="Enter your full name" />
+            </label>
+            <label>
+              <span>Phone <span className="optional">(optional)</span></span>
+              <input name="phone" value={form.phone} onChange={updateField} autoComplete="tel" placeholder="Enter phone number" />
+            </label>
+            <label>
+              <span>Address <span className="optional">(optional)</span></span>
+              <input name="address" value={form.address} onChange={updateField} autoComplete="street-address" placeholder="Enter your address" />
+            </label>
+          </>
+        )}
+        <label>
+          <span>Email</span>
+          <input name="email" type="email" value={form.email} onChange={updateField} required autoComplete="email" placeholder="Enter your email" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" value={form.password} onChange={updateField} required autoComplete={isRegistering ? 'new-password' : 'current-password'} placeholder="Enter your password" />
+        </label>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button type="submit" disabled={isSubmitting} className="btn-primary btn-block">
+          {isSubmitting ? 'Please wait…' : isRegistering ? 'Create account' : 'Log in'}
+        </button>
+      </form>
+      <p className="auth-switch">
+        {isRegistering ? 'Already have an account?' : 'New to Boiyer Pata?'}
+        <button type="button" className="btn-ghost" onClick={() => onNavigate(isRegistering ? 'login' : 'register')}>
+          {isRegistering ? 'Log in' : 'Register'}
+        </button>
+      </p>
+    </div>
   );
 }
 
 function BookCard({ book, onSelect }) {
   return (
     <article className="book-card">
-      {book.coverImage ? <img src={book.coverImage} alt={`Cover of ${book.title}`} /> : <div className="book-cover-placeholder">No cover</div>}
+      <div className="book-card-image">
+        {book.coverImage ? (
+          <img src={book.coverImage} alt={`Cover of ${book.title}`} onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'grid'; }} />
+        ) : null}
+        <div className="book-cover-placeholder" style={{ display: book.coverImage ? 'none' : 'grid' }}>No cover</div>
+      </div>
       <div className="book-card-content">
         <p className="book-genre">{book.genre}</p>
         <h2>{book.title}</h2>
@@ -200,16 +235,28 @@ function BookDetails({ bookId, onBack, user }) {
     <section className="details-page" aria-labelledby="book-title">
       <button className="back-button" type="button" onClick={onBack}>← Back to books</button>
       <div className="book-details">
-        {book.coverImage ? <img src={book.coverImage} alt={`Cover of ${book.title}`} /> : <div className="book-cover-placeholder">No cover</div>}
-        <div>
-          <p className="book-genre">{book.genre}</p>
+        <div className="book-details-cover">
+          {book.coverImage ? (
+            <img src={book.coverImage} alt={`Cover of ${book.title}`} onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'grid'; }} />
+          ) : null}
+          <div className="book-cover-placeholder" style={{ display: book.coverImage ? 'none' : 'grid' }}>No cover</div>
+        </div>
+        <div className="book-details-info">
+          <p className="book-details-genre">{book.genre}</p>
           <h1 id="book-title">{book.title}</h1>
           <p className="book-author">by {book.author}</p>
           <p className="details-description">{book.description || 'No description is available yet.'}</p>
-          <p className="book-copies">{book.availableCopies} of {book.totalCopies} copies available</p>
-          <button type="button" onClick={handleRequestBook} disabled={isRequesting || book.availableCopies <= 0}>
-            {isRequesting ? 'Requesting…' : 'Request Book'}
-          </button>
+          <div className="book-details-availability">
+            <span className={`availability-badge ${book.availableCopies > 0 ? 'available' : 'unavailable'}`}>
+              <span className="dot" />
+              {book.availableCopies > 0 ? `${book.availableCopies} of ${book.totalCopies} copies available` : 'Currently unavailable'}
+            </span>
+          </div>
+          <div className="book-details-actions">
+            <button type="button" onClick={handleRequestBook} disabled={isRequesting || book.availableCopies <= 0} className="btn-primary">
+              {isRequesting ? 'Requesting…' : 'Request Book'}
+            </button>
+          </div>
           {error && <p className="form-error" role="alert">{error}</p>}
           {message && !error && <p className="success-message" role="status">{message}</p>}
         </div>
@@ -303,7 +350,7 @@ function MyRequestsPage({ user, onNavigate }) {
     return (
       <section className="requests-page">
         <p className="description">Please log in to view your requests.</p>
-        <button type="button" onClick={() => onNavigate('login')}>Log in</button>
+        <button type="button" onClick={() => onNavigate('login')} className="btn-primary">Log in</button>
       </section>
     );
   }
@@ -319,8 +366,13 @@ function MyRequestsPage({ user, onNavigate }) {
             {requests.map((req) => (
               <article key={req._id} className="request-card">
                 <div className="request-info">
-                  {req.book?.coverImage ? <img src={req.book.coverImage} alt={`Cover of ${req.book.title}`} /> : <div className="book-cover-placeholder small">No cover</div>}
-                  <div>
+                  <div className="request-cover">
+                    {req.book?.coverImage ? (
+                      <img src={req.book.coverImage} alt={`Cover of ${req.book.title}`} onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'grid'; }} />
+                    ) : null}
+                    <div className="book-cover-placeholder small" style={{ display: req.book?.coverImage ? 'none' : 'grid' }}>No cover</div>
+                  </div>
+                  <div className="request-info-content">
                     <h3>{req.book?.title || 'Unknown Book'}</h3>
                     <p className="book-author">by {req.book?.author || 'Unknown Author'}</p>
                   </div>
@@ -483,6 +535,8 @@ function App() {
   const [page, setPage] = useState('login');
   const [user, setUser] = useState(null);
   const [selectedBookId, setSelectedBookId] = useState(null);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef(null);
 
   useEffect(() => {
     const savedUser = localStorage.getItem('boiyer-pata-user');
@@ -490,16 +544,30 @@ function App() {
     if (savedUser && token) setUser(JSON.parse(savedUser));
   }, []);
 
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+      }
+    }
+    if (isProfileOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isProfileOpen]);
+
   function handleAuthSuccess({ token, user: authenticatedUser }) {
     localStorage.setItem('boiyer-pata-token', token);
     localStorage.setItem('boiyer-pata-user', JSON.stringify(authenticatedUser));
     setUser(authenticatedUser);
+    setPage('books');
   }
 
   function logout() {
     localStorage.removeItem('boiyer-pata-token');
     localStorage.removeItem('boiyer-pata-user');
     setUser(null);
+    setIsProfileOpen(false);
     setPage('login');
   }
 
@@ -513,37 +581,83 @@ function App() {
     setUser(updatedUser);
   }
 
+  function getInitials(name) {
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  }
+
   return (
     <main className="page">
       <section className={`welcome-card ${page === 'books' || page === 'my-requests' || page === 'admin-requests' ? 'catalog-card' : ''}`} aria-labelledby="page-title">
         <header className="site-header">
-          <div>
-            <p className="eyebrow">Book lending made simple</p>
-            <h1 id="page-title">Boiyer Pata</h1>
+          <div className="site-brand">
+            <img src={LOGO_URL} alt="Boiyer Pata" className="site-logo" />
+            <div className="brand-text">
+              <p className="eyebrow">Book lending made simple</p>
+              <h1 id="page-title">Boiyer Pata</h1>
+            </div>
           </div>
           <nav className="site-nav" aria-label="Main navigation">
             <button className={page === 'books' ? 'nav-link active' : 'nav-link'} type="button" onClick={openBooks}>Books</button>
             <button className={page === 'membership' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('membership')}>Membership</button>
             {user && <button className={page === 'my-requests' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('my-requests')}>My Requests</button>}
             {user?.role === 'admin' && <button className={page === 'admin-requests' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('admin-requests')}>Admin Requests</button>}
-            {!user && <button className={page !== 'books' && page !== 'membership' && page !== 'my-requests' && page !== 'admin-requests' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('login')}>Account</button>}
-            {user && <button className="nav-link" type="button" onClick={logout}>Log out</button>}
           </nav>
+          {user ? (
+            <div className="profile-menu" ref={profileRef}>
+              <button
+                className="profile-trigger"
+                type="button"
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+                aria-expanded={isProfileOpen}
+                aria-haspopup="true"
+                aria-label="User menu"
+              >
+                <span className="profile-avatar">{getInitials(user.name)}</span>
+                <span className="profile-name">{user.name}</span>
+                <svg className="profile-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              {isProfileOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <div className="profile-dropdown-header">
+                    <span className="profile-avatar large">{getInitials(user.name)}</span>
+                    <div>
+                      <p className="profile-dropdown-name">{user.name}</p>
+                      <p className="profile-dropdown-email">{user.email}</p>
+                    </div>
+                  </div>
+                  <hr className="dropdown-divider" />
+                  <button className="dropdown-item" role="menuitem" type="button" onClick={logout}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="auth-nav-buttons">
+              <button className={page === 'login' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('login')}>Log in</button>
+              <button className={page === 'register' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('register')}>Register</button>
+            </div>
+          )}
         </header>
 
         {page === 'books' && (selectedBookId ? <BookDetails bookId={selectedBookId} onBack={() => setSelectedBookId(null)} user={user} /> : <BooksPage onSelectBook={setSelectedBookId} />)}
         {page === 'membership' && <MembershipPage user={user} onUpdateUser={updateUser} onNavigate={setPage} />}
         {page === 'my-requests' && <MyRequestsPage user={user} onNavigate={setPage} />}
         {page === 'admin-requests' && <AdminRequestsPage user={user} />}
-        {page !== 'books' && page !== 'membership' && page !== 'my-requests' && page !== 'admin-requests' && user && <div className="account-panel"><p className="description">Welcome back, <strong>{user.name}</strong>.</p><button type="button" onClick={logout}>Log out</button></div>}
-        {page !== 'books' && page !== 'membership' && page !== 'my-requests' && page !== 'admin-requests' && !user && <>
-          <p className="description">{page === 'register' ? 'Create your account to get started.' : 'Log in to your account.'}</p>
-          <nav className="auth-nav" aria-label="Authentication">
-            <button className={page === 'login' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('login')}>Log in</button>
-            <button className={page === 'register' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('register')}>Register</button>
-          </nav>
-          <AuthForm mode={page} onSuccess={handleAuthSuccess} />
-        </>}
+        {page === 'login' && !user && <AuthForm mode="login" onSuccess={handleAuthSuccess} onNavigate={setPage} />}
+        {page === 'register' && !user && <AuthForm mode="register" onSuccess={handleAuthSuccess} onNavigate={setPage} />}
       </section>
     </main>
   );
