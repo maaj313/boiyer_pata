@@ -159,9 +159,9 @@ img {
 }
 
 .eyebrow {
-  margin: 0 0 var(--space-sm);
+  margin: 0px 4px var(--space-sm);
   color: var(--color-primary);
-  font-size: 0.75rem;
+  font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -172,7 +172,7 @@ h1 {
   font-family: var(--font-serif);
   font-size: clamp(2.25rem, 6vw, 3.5rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 0.8;
   color: var(--color-text);
 }
 
@@ -490,11 +490,13 @@ h3 {
 .auth-toggle {
   display: inline-flex;
   gap: var(--space-xs);
-  margin-top: var(--space-lg);
+  margin-top: auto;
+  margin-bottom: var(--space-sm);
   padding: var(--space-xs);
   background: var(--color-surface-hover);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  margin-bottom: 25px;
 }
 
 .auth-toggle-btn {
@@ -785,7 +787,7 @@ h3 {
   flex-wrap: wrap;
   margin-bottom: var(--space-xl);
   padding-bottom: var(--space-lg);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1.5px solid var(--color-border);
 }
 
 .site-brand {
@@ -795,7 +797,7 @@ h3 {
 }
 
 .site-logo {
-  width: 44px;
+  width: 100px;
   height: 44px;
   border-radius: var(--radius-md);
   object-fit: cover;
