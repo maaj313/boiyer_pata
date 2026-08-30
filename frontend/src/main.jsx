@@ -500,11 +500,18 @@ function AdminRequestsPage({ user }) {
                   <tr key={req._id}>
                     <td>
                       <div className="request-book">
-                        {req.book?.coverImage ? <img src={req.book.coverImage} alt="" /> : <div className="book-cover-placeholder small">No cover</div>}
-                        <span>{req.book?.title || 'Unknown'}</span>
+                        <div className="request-book-cover">
+                          {req.book?.coverImage ? <img src={req.book.coverImage} alt="" /> : <div className="book-cover-placeholder small">No cover</div>}
+                        </div>
+                        <span className="request-book-title">{req.book?.title || 'Unknown'}</span>
                       </div>
                     </td>
-                    <td>{req.user?.name || 'Unknown'} ({req.user?.email || ''})</td>
+                    <td>
+                      <div className="request-user">
+                        <span className="request-user-name">{req.user?.name || 'Unknown'}</span>
+                        {req.user?.email && <span className="request-user-email">{req.user.email}</span>}
+                      </div>
+                    </td>
                     <td><span className={`status-badge ${getStatusClass(req.status)}`}>{req.status}</span></td>
                     <td>{formatDate(req.requestedAt)}</td>
                     <td>{req.borrowedAt ? formatDate(req.borrowedAt) : '—'}</td>
