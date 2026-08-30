@@ -42,6 +42,24 @@ function AuthForm({ mode, onSuccess, onNavigate }) {
 
   return (
     <div className="auth-container">
+      <div className="auth-toggle" role="group" aria-label="Authentication mode">
+        <button
+          type="button"
+          className={`auth-toggle-btn ${!isRegistering ? 'active' : ''}`}
+          onClick={() => onNavigate('login')}
+          aria-pressed={!isRegistering}
+        >
+          Log in
+        </button>
+        <button
+          type="button"
+          className={`auth-toggle-btn ${isRegistering ? 'active' : ''}`}
+          onClick={() => onNavigate('register')}
+          aria-pressed={isRegistering}
+        >
+          Register
+        </button>
+      </div>
       <div className="auth-header">
         <h1>{isRegistering ? 'Create your account' : 'Welcome back'}</h1>
         <p className="description">{isRegistering ? 'Join Boiyer Pata and start borrowing books today.' : 'Log in to access your library account.'}</p>
@@ -76,12 +94,6 @@ function AuthForm({ mode, onSuccess, onNavigate }) {
           {isSubmitting ? 'Please wait…' : isRegistering ? 'Create account' : 'Log in'}
         </button>
       </form>
-      <p className="auth-switch">
-        {isRegistering ? 'Already have an account?' : 'New to Boiyer Pata?'}
-        <button type="button" className="btn-ghost" onClick={() => onNavigate(isRegistering ? 'login' : 'register')}>
-          {isRegistering ? 'Log in' : 'Register'}
-        </button>
-      </p>
     </div>
   );
 }
@@ -613,8 +625,8 @@ function App() {
             <button className={page === 'membership' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('membership')}>Membership</button>
             {user && <button className={page === 'my-requests' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('my-requests')}>My Requests</button>}
             {user?.role === 'admin' && <button className={page === 'admin-requests' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('admin-requests')}>Admin Requests</button>}
-          </nav>
-          {user ? (
+</nav>
+          {user && (
             <div className="profile-menu" ref={profileRef}>
               <button
                 className="profile-trigger"
@@ -650,11 +662,6 @@ function App() {
                   </button>
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="auth-nav-buttons">
-              <button className={page === 'login' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('login')}>Log in</button>
-              <button className={page === 'register' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => setPage('register')}>Register</button>
             </div>
           )}
         </header>
