@@ -7,7 +7,8 @@
 ## Live Demo
 
 🌐 **Live Website:**  
-https://boiyer-pata.vercel.app/
+Current: https://boiyerpata.com/
+Previous: https://boiyer-pata.vercel.app/
 
 ## GitHub Repository
 
